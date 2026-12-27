@@ -1,0 +1,70 @@
+
+% Written by code/04_figures.ipynb. Do not edit by hand.
+\newcommand{\adftable}{%
+\begin{tabular}{lccc}
+\hline
+Series & ADF & p-value & Stationary at 5\% \\
+\hline
+log\_petrol & -3.68 & 0.004 & yes \\
+log\_diesel & -3.01 & 0.034 & yes \\
+log\_brent\_chf & -2.84 & 0.053 & no \\
+log\_gpr & -3.71 & 0.004 & yes \\
+dlog\_petrol & -7.62 & 0.000 & yes \\
+dlog\_diesel & -9.39 & 0.000 & yes \\
+dlog\_brent\_chf & -10.95 & 0.000 & yes \\
+dlog\_gpr & -7.81 & 0.000 & yes \\
+\hline
+\end{tabular}}
+
+\newcommand{\passthroughtable}{%
+\begin{tabular}{lcc}
+\hline
+ & Petrol & Diesel \\
+\hline
+Same month & 0.094 (0.027) & 0.070 (0.018) \\
+One month later & 0.147 (0.041) & 0.137 (0.037) \\
+\hline
+\end{tabular}}
+
+\newcommand{\fxtable}{%
+\begin{tabular}{lcc}
+\hline
+ & Petrol & Diesel \\
+\hline
+Brent, USD, same month & 0.093 (0.027) & 0.070 (0.019) \\
+Brent, USD, one month later & 0.147 (0.041) & 0.137 (0.037) \\
+CHF per USD, same month & 0.071 (0.059) & 0.077 (0.061) \\
+CHF per USD, one month later & 0.109 (0.074) & 0.133 (0.060) \\
+\hline
+\end{tabular}}
+
+\newcommand{\forecasttable}{%
+\begin{tabular}{lcc}
+\hline
+ & Petrol & Diesel \\
+\hline
+No change & 0.0297 & 0.0272 \\
+Train mean & 0.0297 & 0.0272 \\
+Linear, lag only & 0.0230 & 0.0214 \\
+Poly2, lag only & 0.0230 & 0.0214 \\
+Forest, lag only & 0.0225 & 0.0210 \\
+GP, lag only & 0.0225 & 0.0209 \\
+Linear, same month & 0.0200 & 0.0189 \\
+Poly2, same month & 0.0193 & 0.0181 \\
+Forest, same month & 0.0188 & 0.0193 \\
+GP, same month & 0.0186 & 0.0183 \\
+\hline
+\end{tabular}}
+
+\newcommand{\gprtable}{%
+\begin{tabular}{lcc}
+\hline
+ & Petrol RMSE & Diesel RMSE \\
+\hline
+Brent only & 0.0200 & 0.0189 \\
+GPR only & 0.0298 & 0.0269 \\
+Switzerland GPR only & 0.0296 & 0.0271 \\
+Brent plus GPR & 0.0202 & 0.0188 \\
+Brent plus Switzerland GPR & 0.0198 & 0.0187 \\
+\hline
+\end{tabular}}

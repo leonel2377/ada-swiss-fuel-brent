@@ -1,0 +1,405 @@
+\documentclass[nohypdvips]{siamart220329}
+
+\title{How Swiss petrol and diesel prices follow Brent\thanks{Advanced Data Analytics, HEC Lausanne, autumn 2026.
+The price indices are published by the Swiss Federal Statistical Office under the OPEN-BY licence.
+Brent and the exchange rate are retrieved from FRED.
+The geopolitical risk index is from Caldara and Iacoviello.}}
+
+\author{Full name as registered at the University}
+
+\headers{Swiss fuel prices and Brent}{Full name}
+
+% XeTeX on Windows cannot open the Latin Modern typewriter font name the class requests.
+% Body text stays in the class font. File names are set in roman instead.
+\AtBeginDocument{\renewcommand{\ttfamily}{\rmfamily}}
+\input{tables.tex}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Swiss petrol and diesel consumer-price indices are compared with Brent crude, converted into francs, from January 2006 to December 2025.
+Monthly log changes are stationary.
+A distributed-lag regression selects a one-month lag.
+A one-percent rise in Brent in francs is associated with a rise of about 0.24 percent in the petrol index and 0.21 percent in the diesel index over two months, with the larger part arriving one month later.
+Splitting Brent in dollars from the franc exchange rate does not improve the fit.
+The Caldara--Iacoviello geopolitical risk index, and the Switzerland-specific version of it, add nothing once Brent is included: monthly changes in the index are almost uncorrelated with monthly changes in fuel prices.
+A degree-2 polynomial, a random forest and a Gaussian process on the same lags do not beat the linear regression in a consistent way.
+The pass-through that can be measured in this sample is fast, incomplete, and linear.
+\end{abstract}
+
+\begin{keywords}
+retail fuel prices, Brent, pass-through, exchange rate, geopolitical risk, forecasting
+\end{keywords}
+
+\section{Introduction}
+Crude oil is priced in dollars. Swiss drivers pay in francs, and the price they see already includes refining, distribution, excise duty and value-added tax.
+The question of this paper is how much of a move in Brent still reaches the Swiss consumer-price indices for petrol and diesel, how quickly, and whether anything else in the monthly data helps once that Brent move is known.
+
+Three comparisons are built into the question.
+The first is whether the franc--dollar rate matters beyond the conversion of Brent into francs.
+If importers simply multiply the dollar price by the exchange rate, a regression on Brent in francs should be enough, and entering the two pieces separately should not help.
+The second is whether geopolitical risk moves pump prices on its own.
+Wars and sanctions are visible in newspaper-based risk indices, and they are also visible in the oil price.
+The useful test is the incremental one: after Brent in francs is in the regression, does the risk index still move the Swiss indices?
+The third is whether a flexible model forecasts the monthly change better than a linear distributed lag.
+The literature on retail fuel prices has long argued that rises and falls are not passed through at the same speed.
+A random forest can represent that kind of kink. If the kink is large in Switzerland, the forest should beat the line on a period the line has not been fitted to.
+
+The sample used for estimation runs from January 2006, the first month in which both fuel indices have a log change, through December 2025.
+Coefficients are estimated on the months before January 2022.
+The years 2022--2025, which contain the energy-price spike, are held out.
+The result is easy to state.
+Pass-through is real, concentrated in the same month and the following month, and well below one.
+The exchange rate does not earn its extra coefficients.
+Geopolitical risk does not either.
+The forest is close to the line and not uniformly better.
+
+\section{The research question and the relevant literature}
+The question, in one sentence, is whether monthly changes in Brent, expressed in francs, account for monthly changes in Swiss petrol and diesel prices, and whether the exchange rate, geopolitical risk, or a non-linear function of the same oil changes improve that account.
+
+Retail fuel prices have been studied most carefully in the United States and the United Kingdom.
+\cite{borenstein1997} found that American gasoline prices rise faster after a crude-price increase than they fall after a decrease, and that the adjustment is spread over weeks rather than days.
+\cite{bacon1991} reported the same pattern for the United Kingdom and gave it the name that stuck: rockets and feathers.
+\cite{bachmeier2003} argued that, once the data are allowed a more flexible lag structure, much of the apparent asymmetry disappears.
+The disagreement is about symmetry and about the horizon, not about the existence of a link.
+A monthly consumer-price index cannot settle a weekly asymmetry.
+It can settle whether, at the horizon the Swiss index is published, the link is large, and whether a model that is free to be asymmetric forecasts better than one that is not.
+
+Oil prices also move the wider economy, and not every oil move is the same kind of event.
+\cite{hamilton1983} documented the association between oil-price increases and later recessions.
+\cite{kilian2009} separated supply shocks, demand shocks and precautionary-demand shocks, and showed that they do not have the same effect on the oil price or on activity.
+A monthly regression of a retail index on Brent does not identify those shocks.
+It measures the reduced-form pass-through that a forecaster would use.
+That is the object here.
+The held-out window includes 2022, when several of Kilian's shocks arrived together, so the test is harder than a quiet period would have been.
+
+Geopolitical risk is one reason those shocks arrive together.
+\cite{caldara2022} build an index from the share of newspaper articles about war, terror and nuclear tension.
+The recent index, used below, is scaled so that its average over 1985--2019 equals 100.
+They also publish a Switzerland-specific index, which counts articles that meet the geopolitical search and mention Switzerland.
+Higher geopolitical risk is associated with lower investment and weaker activity in their paper.
+For fuel prices the relevant channel is shorter: a geopolitical shock can raise the oil price, and the oil price can raise the pump price.
+If that is the whole channel, the risk index should not improve a regression that already contains Brent.
+
+The exchange-rate half of the question is mechanical before it is statistical.
+Brent is quoted in dollars per barrel.
+The franc cost of a barrel is the dollar price times the number of francs per dollar.
+A regression on the log change of that product is the natural benchmark.
+A regression that enters the dollar price and the exchange rate as separate lags asks whether the two pieces have different elasticities.
+Different elasticities would mean that a franc move is not passed through in the same way as an oil move of the same size.
+Equal elasticities would mean that the product is enough.
+
+\section{The methodology applied}
+Let $p_t$ be the log of a Swiss fuel index and $b_t$ the log of Brent in francs.
+The monthly changes are $\Delta p_t = p_t - p_{t-1}$ and $\Delta b_t = b_t - b_{t-1}$.
+The distributed-lag regression is
+\begin{equation}
+\Delta p_t = \alpha + \sum_{i=0}^{k} \beta_i \Delta b_{t-i} + u_t.
+\label{eq:dl}
+\end{equation}
+The coefficient $\beta_i$ is an elasticity: a one-percent rise in Brent in francs is associated with a $\beta_i$ percent rise in the fuel index $i$ months later.
+The sum $\sum_{i=0}^{k} \beta_i$ is the pass-through accumulated over the window that the regression actually uses.
+It is not a long-run elasticity from a levels regression, and it is not a structural multiplier.
+
+The lag length $k$ is chosen on the training sample by the Akaike information criterion, for $k = 0,\ldots,6$.
+Six months is long enough for a retail price to finish adjusting, and short enough that the criterion is not asked to search a large model on fewer than two hundred months.
+Standard errors are Newey--West with six lags, computed after $k$ has been chosen.
+The information criterion uses the ordinary least-squares likelihood, not the heteroskedasticity-and-autocorrelation-consistent covariance.
+Selection and inference are kept separate on purpose.
+
+The same lag length is then used in two nested comparisons.
+In the first, $\Delta b_t$ is replaced by the log change of Brent in dollars and the log change of francs per dollar, each with lags $0,\ldots,k$.
+In the second, the geopolitical-risk index, in log changes, is added beside Brent in francs, again with the same lags.
+A Switzerland-specific index is entered in a further specification, in place of the global index, not on top of it.
+Keeping $k$ fixed makes the comparison a comparison of variables rather than a second search over lag length.
+The Akaike criterion is reported as the difference from the Brent-in-francs regression.
+A positive difference means the larger model fits worse once its extra coefficients are penalised.
+
+Forecasts are scored on January 2022 to December 2025.
+Two linear uses of \eqref{eq:dl} are reported.
+The nowcast includes the current month's oil change.
+That change is known once the month is over, which is also when the consumer-price index for the month is known, so the nowcast is a description of the month rather than a prediction made at the start of it.
+The forecast drops the current oil change and uses only lags $1,\ldots,k$.
+Both are compared with two rules that ignore oil: predicting a zero change, and predicting the average training-sample change.
+
+Three alternatives are grown on the same Brent lags as the linear nowcast or the linear forecast, and on no other variables.
+A random forest uses three hundred trees, a maximum depth of three and a minimum leaf of ten observations.
+A polynomial regression of degree 2 expands the same lags into squares and, when both lags are present, their product.
+A Gaussian process uses an RBF kernel plus white noise, with the kernel hyperparameters fitted by maximising the marginal likelihood.
+The seed is fixed for the forest and for the Gaussian-process optimiser.
+The forest can split positive oil changes from negative ones; the polynomial and the Gaussian process can bend the response without that split.
+None of them is given a larger information set than the line.
+If one wins, it wins on functional form.
+
+Stationarity is checked with an augmented Dickey--Fuller test, lag length by the Akaike criterion, up to twelve lags.
+The regression is run on changes because that is the object being forecast, and because the log of Brent in francs does not reject a unit root at five percent.
+The fuel indices in logs do reject a unit root in this sample.
+A regression of those logs on the log of Brent would still mix a stationary series with one that the test does not call stationary.
+Changes put every series on the same side of the test.
+
+\section{The data set: its source, and how it was cleaned}
+Four sources are aligned on a monthly calendar.
+The Swiss series are consumer-price indices from the Federal Statistical Office, file \texttt{su-d-05.02.67}, sheet \texttt{INDEX\_m}.
+Petrol is item 7110, diesel is item 7111, all fuels are item 7105, and the all-items index is item 100.
+The indices equal 100 in December 2020.
+The workbook is included in the repository.
+The office publishes it under the OPEN-BY licence: it may be reused if the source is cited.
+Petrol and diesel are empty before December 2005.
+The all-fuels and all-items indices start in December 1982.
+The estimation sample is the period in which petrol and diesel exist.
+
+Brent is the Energy Information Administration spot price, dollars per barrel, FRED series \texttt{DCOILBRENTEU}.
+The exchange rate is the Federal Reserve H.10 noon buying rate, Swiss francs per one US dollar, FRED series \texttt{DEXSZUS}, published by the Board of Governors.
+Both files were retrieved from FRED on 24 November 2026.
+FRED's terms allow the series to be used with attribution to FRED and to the source agency.
+The daily files contain missing entries on days with no quotation.
+The monthly value is the mean of the days that are present.
+A month with no quotation at all would stay missing.
+In the estimation sample, no such month occurs.
+Brent in francs is the product of the two monthly means.
+That product is an approximation to the mean of the daily products, and it is the series used throughout.
+
+The geopolitical risk series are the recent monthly index of \cite{caldara2022}, together with the threat and act sub-indices and the Switzerland-specific index.
+The workbook was downloaded from \url{https://www.matteoiacoviello.com/gpr.htm}.
+The copy in the repository runs from January 1900 to October 2026; the recent index itself starts in January 1985.
+The file is updated by the authors at the start of each month, and the latest months are preliminary.
+The script downloads whatever file is current on that page, so a later run can differ in the last observations.
+The overlap with the Swiss fuel indices is complete from December 2005 through December 2025.
+The index continues into 2026, but the fuel file does not, so the common sample stops in December 2025.
+
+Logs are taken after replacing non-positive values with missing values.
+The only non-positive geopolitical observation in the downloaded file is one Switzerland reading in October 1995, outside the estimation sample.
+Log changes are then ordinary differences.
+The estimation sample is the 240 months from January 2006 to December 2025 in which petrol, diesel, Brent in francs and both risk indices have a log change.
+The training window is the 192 months through December 2021.
+The test window is the 48 months from January 2022.
+One lag reduces the regression sample by one month, to 191 training observations.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/prices.pdf}
+\caption{Petrol, diesel and Brent in francs, rebased to December 2005.
+The dashed line is January 2022, the first month of the test window.
+Brent moves by more than the retail indices in every large episode.}
+\label{fig:prices}
+\end{figure}
+
+Figure~\ref{fig:prices} is the whole story in levels.
+The retail indices follow the direction of Brent and absorb a fraction of its moves.
+The 2008 spike, the 2014--2016 decline and the 2022 spike are visible in all three lines.
+The retail lines are smoother.
+That smoothness is what an incomplete pass-through looks like, and it is also what excise duty looks like: a tax stated in francs per litre does not scale with the oil price, so the percentage change in the consumer price is smaller than the percentage change in Brent even when the pre-tax price moves one for one.
+This paper does not observe the tax path, and it does not claim to separate tax from margin.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/gpr_brent.pdf}
+\caption{Brent in francs (left axis) and the recent geopolitical risk index (right axis).
+The index equals 100 on average over 1985--2019.
+The 2022 spike is common to both series. Most other months are not.}
+\label{fig:gpr}
+\end{figure}
+
+Figure~\ref{fig:gpr} is the reason a correlation of monthly changes can be small even though the eye sees a common spike in 2022.
+The risk index jumps in particular months and then falls back.
+Brent's large moves are more persistent.
+A regression in differences asks whether the months in which the index jumps are the months in which the fuel index jumps, not whether both series were high in the same year.
+
+\section{The implementation}
+The repository has four stages. Each one runs on its own from the repository root.
+\texttt{code/01\_get\_data.py} downloads the two FRED series and the geopolitical-risk workbook into \texttt{data/}.
+\texttt{code/02\_clean.ipynb} builds \texttt{data/clean\_monthly.csv}.
+\texttt{code/03\_model.ipynb} runs the tests, the regressions and the forest, and writes the result tables.
+\texttt{code/04\_figures.ipynb} writes the figures in \texttt{figures/} and the number tables in \texttt{paper/tables.tex}.
+This paper is \texttt{paper/main.tex}.
+It includes those generated tables, so a figure or a reported coefficient can be traced to a file the code writes.
+Functions used in more than one stage live in \texttt{code/helpers.py}.
+The random seed is \texttt{helpers.SEED}, equal to 42, and the forest is grown with one worker so that the seed determines the fit.
+
+The packages are listed in \texttt{requirements.txt}: pandas, NumPy, matplotlib, scikit-learn, statsmodels, openpyxl, xlrd, nbformat and nbconvert.
+On the machine used for the timed run, an Intel Core i7-7700HQ with 16 GB of memory and Python 3.11, the cleaning notebook took about 7 seconds, the model notebook about 9 seconds, and the figure notebook about 5 seconds.
+The download script depends on FRED and on the geopolitical-risk website.
+It is not part of that timing.
+Nothing in the fit needs a GPU or a machine larger than a laptop.
+The SIAM class file and the bibliography style in \texttt{paper/} are the Society for Industrial and Applied Mathematics macros of March 2022, unmodified, taken from the society's author page.
+The file \texttt{breakurl.sty} next to them is a local no-op, so that the class can be built with XeTeX.
+The class option \texttt{nohypdvips} is used for the same reason.
+
+\section{Results}
+Table~\ref{tab:adf} reports the Dickey--Fuller tests on the estimation sample.
+The log of Brent in francs is the series that fails the five-percent test, with a $p$-value of 0.053.
+The log fuel indices and the log risk index reject a unit root.
+Every log change rejects it by a wide margin.
+The regressions below are therefore regressions in changes.
+That choice is also the one that matches the forecast, which is a forecast of a monthly percent change and not of a price level.
+
+\begin{table}[tbhp]
+\centering
+\caption{Augmented Dickey--Fuller tests on the estimation sample, January 2006 to December 2025.
+The lag length is chosen by the Akaike criterion.
+A $p$-value printed as 0.000 is below 0.0005.}
+\label{tab:adf}
+\adftable
+\end{table}
+
+The information criterion chooses $k = 1$ for both fuels.
+At that lag the training regression explains a little more than half of the variance of the monthly change: the $R^2$ is 0.56 for petrol and 0.57 for diesel.
+Extending the lag to six months raises those figures only to 0.59 and 0.62, and the information criterion gets worse at every step past one.
+The data do not ask for a long tail of pass-through at the monthly frequency.
+
+\begin{table}[tbhp]
+\centering
+\caption{Distributed lag of the monthly log change in the fuel index on Brent in francs.
+Training sample, through December 2021.
+Newey--West standard errors, six lags, in parentheses.
+The sum of the two petrol coefficients is 0.241.
+The sum of the two diesel coefficients is 0.207.}
+\label{tab:pt}
+\passthroughtable
+\end{table}
+
+Table~\ref{tab:pt} and Figure~\ref{fig:pt} are the pass-through.
+For petrol, the same-month elasticity is 0.094 and the next-month elasticity is 0.147.
+For diesel the pair is 0.070 and 0.137.
+All four coefficients are distinguishable from zero at conventional levels.
+The larger piece arrives with a one-month delay in both fuels.
+The two-month sums, 0.241 and 0.207, are the pass-through the chosen window can claim.
+They are far from one.
+Part of the gap is the tax and margin wedge already visible in Figure~\ref{fig:prices}.
+Part of it may be adjustment that the information criterion judged too small to be worth an extra lag.
+What the estimates do not support is a claim that the Swiss indices fully track Brent within half a year: the longer lags were available to the criterion, and it did not take them.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/pass_through.pdf}
+\caption{Elasticities from Table~\ref{tab:pt}, with Newey--West intervals at 95 percent.}
+\label{fig:pt}
+\end{figure}
+
+Entering Brent in dollars and the exchange rate as separate lags does not beat the product.
+The dollar coefficients are almost the same numbers as the franc coefficients in Table~\ref{tab:pt}.
+The exchange-rate coefficients are smaller and, with one exception, imprecisely estimated.
+The exception is the diesel coefficient on the previous month's exchange-rate change, 0.133 with a standard error of 0.060.
+That single coefficient would be called significant.
+The model that contains it is not the model the information criterion prefers: the Akaike value is 3.5 points worse for petrol and 4.0 points worse for diesel, for two extra coefficients.
+The franc price of Brent is the more economical description.
+A franc depreciation and an oil-price rise of the same percentage are not estimated so differently that the split is worth making.
+
+\begin{table}[tbhp]
+\centering
+\caption{Brent in dollars and francs per dollar entered as separate lags.
+Same training sample and same lag length as Table~\ref{tab:pt}.
+Newey--West standard errors in parentheses.}
+\label{tab:fx}
+\fxtable
+\end{table}
+
+The geopolitical comparison is sharper because the raw association is already weak.
+On the training sample, the correlation between the monthly change in the global risk index and the monthly change in Brent in francs is 0.01.
+The correlations with petrol and diesel are 0.01 and 0.02.
+On the full estimation sample, which includes 2022, they rise only to 0.05, 0.02 and 0.03.
+The Switzerland-specific index is similarly uncorrelated with the fuel changes.
+Figure~\ref{fig:gpr} and these correlations are compatible.
+A common year is not a common month.
+
+Added to the Brent regression, the risk index does not earn its place.
+For petrol, the sum of the two global-risk coefficients is 0.008, neither coefficient is significant, and the Akaike value is 3.0 points worse than Brent alone.
+For diesel the sum is 0.009 and the criterion is 2.9 points worse.
+The Switzerland-specific index produces the same pattern: small coefficients, a worse criterion.
+On the test window the root mean squared errors in Table~\ref{tab:gpr} tell the same story.
+The risk index alone is no better than predicting zero.
+Adding it to Brent changes the error in the third digit.
+The smallest test error in that table, Brent plus the Swiss index, differs from Brent alone by 0.0002 for petrol.
+That is not a result to build on.
+Whatever geopolitical risk does to Swiss fuel prices in this sample, it does through the oil price, and the monthly index does not measure a second channel.
+
+\begin{table}[tbhp]
+\centering
+\caption{Root mean squared error of monthly log changes, January 2022 to December 2025.
+Each model uses the lag length chosen for Brent, and the current month is included.
+The risk-only rows are the benchmark for an index that does not see Brent.}
+\label{tab:gpr}
+\gprtable
+\end{table}
+
+\begin{table}[tbhp]
+\centering
+\caption{Root mean squared error on the same 48 test months.
+``Lag only'' uses the previous month's Brent change.
+``Same month'' also uses the current month.
+Poly2, forest and GP are fitted on those Brent lags and on nothing else.}
+\label{tab:fc}
+\forecasttable
+\end{table}
+
+Table~\ref{tab:fc} and Figure~\ref{fig:rmse} compare forecasts.
+Predicting no change, or predicting the training-sample mean change, gives a root mean squared error of 0.0297 for petrol and 0.0272 for diesel.
+The linear lag, without the current oil change, cuts that to 0.0230 and 0.0214.
+Adding the current month cuts it further, to 0.0200 and 0.0189.
+Most of the forecast gain is real oil information.
+Some of it is same-month information, which a forecast made before the month's oil prices are known would not have.
+
+The three alternatives do not overturn that ranking.
+With the current month included, the Gaussian process reaches 0.0186 for petrol and 0.0183 for diesel; the degree-2 polynomial reaches 0.0193 and 0.0181; the forest reaches 0.0188 and 0.0193.
+Relative to the linear nowcast, the gains are in the third digit of the error, and no model wins for both fuels at both horizons.
+With only the lagged oil change, the forest and the Gaussian process are slightly better than the line, and the polynomial is essentially the line.
+Figure~\ref{fig:now} shows why.
+Over 2022--2025 the four same-month predictions track each other, and all miss the largest monthly spikes by a similar margin.
+There is little curvature left to exploit once the linear lag is allowed.
+That is a finding about this monthly sample, not a refutation of weekly rockets-and-feathers results estimated on pre-tax prices.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/forecast_rmse.pdf}
+\caption{Test-window root mean squared error for same-month predictions.
+Grey bars ignore Brent.
+The other bars use the current and previous change in Brent in francs.}
+\label{fig:rmse}
+\end{figure}
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/nowcast_petrol.pdf}
+\caption{Petrol, monthly log change, January 2022 to December 2025.
+All four models use the current and previous change in Brent in francs, with fits fixed on the pre-2022 sample.}
+\label{fig:now}
+\end{figure}
+
+On the test window the correlation between actual petrol changes and the linear nowcast is 0.79.
+The nowcast has a smaller standard deviation than the data.
+It follows the direction of the large moves and shrinks them, which is what a pass-through of about a quarter should do.
+
+\section{Conclusion}
+Swiss petrol and diesel prices follow Brent, and they follow it quickly and incompletely.
+In a distributed lag chosen by the information criterion, a one-percent rise in Brent in francs lines up with a rise of 0.24 percent in the petrol index and 0.21 percent in the diesel index over the same month and the next one.
+The second month is the larger of the two.
+Longer lags do not pay for themselves.
+
+The franc--dollar rate does not need its own lags once Brent has been converted into francs.
+One diesel coefficient on the lagged exchange rate is conventionally significant, and the model that includes the exchange rate is still the worse model by the information criterion.
+Geopolitical risk, measured by the Caldara--Iacoviello index or by its Swiss counterpart, does not move monthly fuel changes except insofar as it moves Brent, and even that monthly association is weak.
+A polynomial of degree 2, a random forest and a Gaussian process on the same oil lags are not better forecasts in any sense that survives both fuels.
+
+The limits are the limits of the index.
+The series are consumer prices, not station prices net of tax, and a specific tax damps the percentage pass-through even when the pre-tax price moves fully.
+The frequency is monthly, so a delay of a few days is invisible and a weekly asymmetry can be averaged away.
+The test window is short and unusual.
+Those limits do not rescue the extra variables.
+On the data that were actually used, Brent in francs, at one lag, is the model.
+
+\appendix
+\section{Declaration of tools used}
+Generative tools were used to write code and to draft prose.
+The download script, the cleaning notebook and the shared helper functions that read the statistical-office workbook were written with Claude, in Cursor.
+The geopolitical-risk merge, the distributed-lag notebook, the random forest, the figure notebook and the draft of this paper were written with Grok, in Cursor.
+The author remains responsible for the specification, for the choice of what to report, and for every number.
+No code was taken from another student's project.
+The statistical functions are called from pandas, statsmodels, scikit-learn and matplotlib, which are used as libraries.
+The SIAM class file \texttt{siamart220329.cls} and the bibliography style \texttt{siamplain.bst} are the society's macros of March 2022, obtained from \url{https://epubs.siam.org/journal-authors} and not modified.
+The random seed, the lag search and the train--test split are stated in the text so that the fit can be repeated from the repository.
+
+\bibliographystyle{siamplain}
+\bibliography{references}
+
+\end{document}

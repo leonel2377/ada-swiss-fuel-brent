@@ -1,0 +1,6 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{breakurl}[2026/11/24 no-op so the SIAM class can build with XeTeX]
+% The SIAM class loads breakurl when the engine is not pdfTeX.
+% That package targets the dvips driver and aborts under XeTeX.
+% PDF links do not need it. The class file itself is unchanged.
+\newcommand{\burlalt}[2]{#1}

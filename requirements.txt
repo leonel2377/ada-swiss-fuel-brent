@@ -4,5 +4,8 @@ matplotlib
 scikit-learn
 statsmodels
 openpyxl
+xlrd
 nbformat
 nbconvert
+notebook
+jupyterlab

@@ -1,0 +1,69 @@
+% Italian labels for the same numbers as tables.tex.
+\newcommand{\adftable}{%
+\begin{tabular}{lccc}
+\hline
+Serie & ADF & $p$-value & Stazionaria al 5\% \\
+\hline
+log\_petrol & -3.68 & 0.004 & sì \\
+log\_diesel & -3.01 & 0.034 & sì \\
+log\_brent\_chf & -2.84 & 0.053 & no \\
+log\_gpr & -3.71 & 0.004 & sì \\
+dlog\_petrol & -7.62 & 0.000 & sì \\
+dlog\_diesel & -9.39 & 0.000 & sì \\
+dlog\_brent\_chf & -10.95 & 0.000 & sì \\
+dlog\_gpr & -7.81 & 0.000 & sì \\
+\hline
+\end{tabular}}
+
+\newcommand{\passthroughtable}{%
+\begin{tabular}{lcc}
+\hline
+ & Benzina & Diesel \\
+\hline
+Stesso mese & 0.094 (0.027) & 0.070 (0.018) \\
+Un mese dopo & 0.147 (0.041) & 0.137 (0.037) \\
+\hline
+\end{tabular}}
+
+\newcommand{\fxtable}{%
+\begin{tabular}{lcc}
+\hline
+ & Benzina & Diesel \\
+\hline
+Brent, USD, stesso mese & 0.093 (0.027) & 0.070 (0.019) \\
+Brent, USD, un mese dopo & 0.147 (0.041) & 0.137 (0.037) \\
+CHF per USD, stesso mese & 0.071 (0.059) & 0.077 (0.061) \\
+CHF per USD, un mese dopo & 0.109 (0.074) & 0.133 (0.060) \\
+\hline
+\end{tabular}}
+
+\newcommand{\forecasttable}{%
+\begin{tabular}{lcc}
+\hline
+ & Benzina & Diesel \\
+\hline
+Nessuna variazione & 0.0297 & 0.0272 \\
+Media di addestramento & 0.0297 & 0.0272 \\
+Lineare, solo ritardo & 0.0230 & 0.0214 \\
+Poly2, solo ritardo & 0.0230 & 0.0214 \\
+Foresta, solo ritardo & 0.0225 & 0.0210 \\
+GP, solo ritardo & 0.0225 & 0.0209 \\
+Lineare, stesso mese & 0.0200 & 0.0189 \\
+Poly2, stesso mese & 0.0193 & 0.0181 \\
+Foresta, stesso mese & 0.0188 & 0.0193 \\
+GP, stesso mese & 0.0186 & 0.0183 \\
+\hline
+\end{tabular}}
+
+\newcommand{\gprtable}{%
+\begin{tabular}{lcc}
+\hline
+ & RMSE benzina & RMSE diesel \\
+\hline
+Solo Brent & 0.0200 & 0.0189 \\
+Solo GPR & 0.0298 & 0.0269 \\
+Solo GPR Svizzera & 0.0296 & 0.0271 \\
+Brent più GPR & 0.0202 & 0.0188 \\
+Brent più GPR Svizzera & 0.0198 & 0.0187 \\
+\hline
+\end{tabular}}

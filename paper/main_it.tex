@@ -1,0 +1,405 @@
+\documentclass[nohypdvips]{siamart220329}
+
+\title{Come i prezzi della benzina e del diesel svizzeri seguono il Brent\thanks{Advanced Data Analytics, HEC Lausanne, autunno 2026.
+Gli indici dei prezzi sono pubblicati dall'Ufficio federale di statistica con licenza OPEN-BY.
+Il Brent e il tasso di cambio sono recuperati da FRED.
+L'indice di rischio geopolitico è di Caldara e Iacoviello.}}
+
+\author{Full name as registered at the University}
+
+\headers{Prezzi dei carburanti svizzeri e Brent}{Full name}
+
+% XeTeX on Windows cannot open the Latin Modern typewriter font name the class requests.
+% Body text stays in the class font. File names are set in roman instead.
+\AtBeginDocument{\renewcommand{\ttfamily}{\rmfamily}}
+\input{tables_it.tex}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gli indici dei prezzi al consumo della benzina e del diesel in Svizzera sono confrontati con il greggio Brent, convertito in franchi, da gennaio 2006 a dicembre 2025.
+Le variazioni logaritmiche mensili sono stazionarie.
+Una regressione a ritardi distribuiti seleziona un ritardo di un mese.
+Un aumento dell'uno per cento del Brent in franchi è associato a un aumento di circa lo 0,24 per cento dell'indice della benzina e dello 0,21 per cento dell'indice del diesel in due mesi, con la parte maggiore che arriva un mese dopo.
+Separare il Brent in dollari dal tasso di cambio franco--dollaro non migliora l'adattamento.
+L'indice di rischio geopolitico di Caldara--Iacoviello, e la versione specifica per la Svizzera, non aggiungono nulla una volta incluso il Brent: le variazioni mensili dell'indice sono quasi incorrelate con le variazioni mensili dei prezzi dei carburanti.
+Un polinomio di grado 2, una random forest e un processo gaussiano sugli stessi ritardi non battono la regressione lineare in modo coerente.
+Il pass-through misurabile in questo campione è rapido, incompleto e lineare.
+\end{abstract}
+
+\begin{keywords}
+prezzi al dettaglio dei carburanti, Brent, pass-through, tasso di cambio, rischio geopolitico, previsione
+\end{keywords}
+
+\section{Introduzione}
+Il petrolio greggio è quotato in dollari. Gli automobilisti svizzeri pagano in franchi, e il prezzo che vedono include già raffinazione, distribuzione, accisa e imposta sul valore aggiunto.
+La domanda di questo lavoro è quanta parte di un movimento del Brent raggiunga ancora gli indici dei prezzi al consumo svizzeri di benzina e diesel, quanto rapidamente, e se altro nei dati mensili aiuti una volta noto quel movimento del Brent.
+
+Nella domanda sono incorporate tre confronti.
+Il primo è se il tasso franco--dollaro conti oltre la conversione del Brent in franchi.
+Se gli importatori moltiplicano semplicemente il prezzo in dollari per il tasso di cambio, una regressione sul Brent in franchi dovrebbe bastare, e inserire i due pezzi separatamente non dovrebbe aiutare.
+Il secondo è se il rischio geopolitico muova da solo i prezzi alla pompa.
+Guerre e sanzioni compaiono negli indici di rischio basati sui giornali, e compaiono anche nel prezzo del petrolio.
+Il test utile è quello incrementale: dopo che il Brent in franchi è nella regressione, l'indice di rischio muove ancora gli indici svizzeri?
+Il terzo è se un modello flessibile preveda la variazione mensile meglio di un ritardo distribuito lineare.
+La letteratura sui prezzi al dettaglio dei carburanti ha a lungo sostenuto che rialzi e ribassi non sono trasmessi alla stessa velocità.
+Una random forest può rappresentare quel tipo di piega. Se la piega è grande in Svizzera, la foresta dovrebbe battere la retta su un periodo su cui la retta non è stata stimata.
+
+Il campione usato per la stima va da gennaio 2006, il primo mese in cui entrambi gli indici dei carburanti hanno una variazione logaritmica, a dicembre 2025.
+I coefficienti sono stimati sui mesi precedenti a gennaio 2022.
+Gli anni 2022--2025, che contengono il picco dei prezzi energetici, sono tenuti fuori.
+Il risultato è facile da enunciare.
+Il pass-through è reale, concentrato nello stesso mese e in quello successivo, e ben inferiore a uno.
+Il tasso di cambio non merita i suoi coefficienti aggiuntivi.
+Nemmeno il rischio geopolitico.
+La foresta è vicina alla retta e non uniformemente migliore.
+
+\section{La domanda di ricerca e la letteratura rilevante}
+La domanda, in una frase, è se le variazioni mensili del Brent, espresse in franchi, spieghino le variazioni mensili dei prezzi svizzeri di benzina e diesel, e se il tasso di cambio, il rischio geopolitico o una funzione non lineare delle stesse variazioni del petrolio migliorino quella spiegazione.
+
+I prezzi al dettaglio dei carburanti sono stati studiati con maggiore attenzione negli Stati Uniti e nel Regno Unito.
+\cite{borenstein1997} hanno trovato che i prezzi della benzina americana salgono più in fretta dopo un aumento del greggio di quanto scendano dopo una diminuzione, e che l'aggiustamento si distribuisce su settimane piuttosto che su giorni.
+\cite{bacon1991} ha riportato lo stesso schema per il Regno Unito e gli ha dato il nome che è rimasto: rockets and feathers.
+\cite{bachmeier2003} hanno sostenuto che, una volta consentita una struttura di ritardi più flessibile, gran parte dell'asimmetria apparente scompare.
+Il disaccordo riguarda la simmetria e l'orizzonte, non l'esistenza del legame.
+Un indice mensile dei prezzi al consumo non può risolvere un'asimmetria settimanale.
+Può stabilire se, all'orizzonte a cui l'indice svizzero è pubblicato, il legame sia grande, e se un modello libero di essere asimmetrico preveda meglio di uno che non lo è.
+
+I prezzi del petrolio muovono anche l'economia più ampia, e non ogni movimento del petrolio è lo stesso tipo di evento.
+\cite{hamilton1983} ha documentato l'associazione tra aumenti del prezzo del petrolio e recessioni successive.
+\cite{kilian2009} ha separato shock di offerta, di domanda e di domanda precauzionale, e ha mostrato che non hanno lo stesso effetto sul prezzo del petrolio né sull'attività.
+Una regressione mensile di un indice al dettaglio sul Brent non identifica quegli shock.
+Misura il pass-through in forma ridotta che userebbe un previsore.
+Questo è l'oggetto qui.
+La finestra di test include il 2022, quando diversi degli shock di Kilian sono arrivati insieme, quindi il test è più duro di quanto sarebbe stato in un periodo quieto.
+
+Il rischio geopolitico è una ragione per cui quegli shock arrivano insieme.
+\cite{caldara2022} costruiscono un indice dalla quota di articoli di giornale su guerra, terrorismo e tensione nucleare.
+L'indice recente, usato sotto, è scalato in modo che la sua media sul 1985--2019 sia pari a 100.
+Pubblicano anche un indice specifico per la Svizzera, che conta gli articoli che soddisfano la ricerca geopolitica e menzionano la Svizzera.
+Nella loro carta, un rischio geopolitico più alto è associato a investimenti più bassi e a un'attività più debole.
+Per i prezzi dei carburanti il canale rilevante è più corto: uno shock geopolitico può alzare il prezzo del petrolio, e il prezzo del petrolio può alzare il prezzo alla pompa.
+Se quello è tutto il canale, l'indice di rischio non dovrebbe migliorare una regressione che contiene già il Brent.
+
+La metà della domanda sul tasso di cambio è meccanica prima di essere statistica.
+Il Brent è quotato in dollari al barile.
+Il costo in franchi di un barile è il prezzo in dollari moltiplicato per il numero di franchi per dollaro.
+Una regressione sulla variazione logaritmica di quel prodotto è il punto di riferimento naturale.
+Una regressione che inserisce il prezzo in dollari e il tasso di cambio come ritardi separati chiede se i due pezzi abbiano elasticità diverse.
+Elasticità diverse significherebbero che un movimento del franco non è trasmesso allo stesso modo di un movimento del petrolio della stessa ampiezza.
+Elasticità uguali significherebbero che il prodotto basta.
+
+\section{La metodologia applicata}
+Siano $p_t$ il logaritmo di un indice svizzero dei carburanti e $b_t$ il logaritmo del Brent in franchi.
+Le variazioni mensili sono $\Delta p_t = p_t - p_{t-1}$ e $\Delta b_t = b_t - b_{t-1}$.
+La regressione a ritardi distribuiti è
+\begin{equation}
+\Delta p_t = \alpha + \sum_{i=0}^{k} \beta_i \Delta b_{t-i} + u_t.
+\label{eq:dl}
+\end{equation}
+Il coefficiente $\beta_i$ è un'elasticità: un aumento dell'uno per cento del Brent in franchi è associato a un aumento di $\beta_i$ per cento dell'indice dei carburanti $i$ mesi dopo.
+La somma $\sum_{i=0}^{k} \beta_i$ è il pass-through accumulato sulla finestra che la regressione usa davvero.
+Non è un'elasticità di lungo periodo da una regressione in livelli, e non è un moltiplicatore strutturale.
+
+La lunghezza del ritardo $k$ è scelta sul campione di addestramento con il criterio informativo di Akaike, per $k = 0,\ldots,6$.
+Sei mesi sono abbastanza lunghi perché un prezzo al dettaglio finisca di aggiustarsi, e abbastanza corti perché il criterio non sia chiamato a cercare un modello grande su meno di duecento mesi.
+Gli errori standard sono Newey--West con sei ritardi, calcolati dopo che $k$ è stato scelto.
+Il criterio informativo usa la verosimiglianza dei minimi quadrati ordinari, non la covarianza corretta per eteroschedasticità e autocorrelazione.
+Selezione e inferenza sono tenute separate di proposito.
+
+La stessa lunghezza di ritardo è poi usata in due confronti annidati.
+Nel primo, $\Delta b_t$ è sostituito dalla variazione logaritmica del Brent in dollari e dalla variazione logaritmica dei franchi per dollaro, ciascuna con ritardi $0,\ldots,k$.
+Nel secondo, l'indice di rischio geopolitico, in variazioni logaritmiche, è aggiunto accanto al Brent in franchi, di nuovo con gli stessi ritardi.
+Un indice specifico per la Svizzera è inserito in un'ulteriore specificazione, al posto dell'indice globale, non sopra di esso.
+Tenere $k$ fisso rende il confronto un confronto di variabili piuttosto che una seconda ricerca sulla lunghezza del ritardo.
+Il criterio di Akaike è riportato come differenza rispetto alla regressione sul Brent in franchi.
+Una differenza positiva significa che il modello più grande si adatta peggio una volta penalizzati i suoi coefficienti aggiuntivi.
+
+Le previsioni sono valutate da gennaio 2022 a dicembre 2025.
+Sono riportati due usi lineari di \eqref{eq:dl}.
+Il nowcast include la variazione del petrolio del mese corrente.
+Quella variazione è nota una volta finito il mese, che è anche quando è noto l'indice dei prezzi al consumo del mese, quindi il nowcast è una descrizione del mese piuttosto che una previsione fatta all'inizio.
+La previsione elimina la variazione corrente del petrolio e usa solo i ritardi $1,\ldots,k$.
+Entrambe sono confrontate con due regole che ignorano il petrolio: prevedere una variazione zero, e prevedere la variazione media del campione di addestramento.
+
+Tre alternative sono cresciute sugli stessi ritardi del Brent del nowcast lineare o della previsione lineare, e su nessun'altra variabile.
+Una random forest usa trecento alberi, una profondità massima di tre e una foglia minima di dieci osservazioni.
+Una regressione polinomiale di grado 2 espande gli stessi ritardi in quadrati e, quando entrambi i ritardi sono presenti, nel loro prodotto.
+Un processo gaussiano usa un kernel RBF più rumore bianco, con gli iperparametri adattati massimizzando la verosimiglianza marginale.
+Il seme è fisso per la foresta e per l'ottimizzatore del processo gaussiano.
+La foresta può separare le variazioni positive del petrolio da quelle negative; il polinomio e il processo gaussiano possono piegare la risposta senza quella separazione.
+A nessuno è dato un insieme informativo più ampio della retta.
+Se uno vince, vince sulla forma funzionale.
+
+La stazionarietà è verificata con un test di Dickey--Fuller aumentato, lunghezza del ritardo con il criterio di Akaike, fino a dodici ritardi.
+La regressione è condotta sulle variazioni perché quello è l'oggetto da prevedere, e perché il logaritmo del Brent in franchi non rifiuta una radice unitaria al cinque per cento.
+Gli indici dei carburanti in logaritmi rifiutano una radice unitaria in questo campione.
+Una regressione di quei logaritmi sul logaritmo del Brent mischierebbe ancora una serie stazionaria con una che il test non chiama stazionaria.
+Le variazioni mettono ogni serie dallo stesso lato del test.
+
+\section{Il data set: la sua fonte, e come è stato pulito}
+Quattro fonti sono allineate su un calendario mensile.
+Le serie svizzere sono indici dei prezzi al consumo dell'Ufficio federale di statistica, file \texttt{su-d-05.02.67}, foglio \texttt{INDEX\_m}.
+La benzina è la voce 7110, il diesel la voce 7111, tutti i carburanti la voce 7105, e l'indice generale la voce 100.
+Gli indici valgono 100 a dicembre 2020.
+Il foglio di lavoro è incluso nel repository.
+L'ufficio lo pubblica con licenza OPEN-BY: può essere riusato se se ne cita la fonte.
+Benzina e diesel sono vuoti prima di dicembre 2005.
+Gli indici di tutti i carburanti e dell'indice generale iniziano a dicembre 1982.
+Il campione di stima è il periodo in cui esistono benzina e diesel.
+
+Il Brent è il prezzo spot della Energy Information Administration, dollari al barile, serie FRED \texttt{DCOILBRENTEU}.
+Il tasso di cambio è il noon buying rate H.10 della Federal Reserve, franchi svizzeri per un dollaro USA, serie FRED \texttt{DEXSZUS}, pubblicata dal Board of Governors.
+Entrambi i file sono stati recuperati da FRED il 24 novembre 2026.
+I termini di FRED consentono l'uso delle serie con attribuzione a FRED e all'agenzia fonte.
+I file giornalieri contengono voci mancanti nei giorni senza quotazione.
+Il valore mensile è la media dei giorni presenti.
+Un mese senza alcuna quotazione resterebbe mancante.
+Nel campione di stima, nessun mese di questo tipo si verifica.
+Il Brent in franchi è il prodotto delle due medie mensili.
+Quel prodotto è un'approssimazione della media dei prodotti giornalieri, ed è la serie usata in tutto il lavoro.
+
+Le serie di rischio geopolitico sono l'indice mensile recente di \cite{caldara2022}, insieme ai sottoindici di minaccia e di atto e all'indice specifico per la Svizzera.
+Il foglio di lavoro è stato scaricato da \url{https://www.matteoiacoviello.com/gpr.htm}.
+La copia nel repository va da gennaio 1900 a ottobre 2026; l'indice recente stesso inizia a gennaio 1985.
+Il file è aggiornato dagli autori all'inizio di ogni mese, e gli ultimi mesi sono preliminari.
+Lo script scarica qualunque file sia corrente su quella pagina, quindi una esecuzione successiva può differire nelle ultime osservazioni.
+La sovrapposizione con gli indici svizzeri dei carburanti è completa da dicembre 2005 a dicembre 2025.
+L'indice continua nel 2026, ma il file dei carburanti no, quindi il campione comune si ferma a dicembre 2025.
+
+I logaritmi sono presi dopo aver sostituito i valori non positivi con valori mancanti.
+L'unica osservazione geopolitica non positiva nel file scaricato è una lettura per la Svizzera nell'ottobre 1995, fuori dal campione di stima.
+Le variazioni logaritmiche sono poi differenze ordinarie.
+Il campione di stima sono i 240 mesi da gennaio 2006 a dicembre 2025 in cui benzina, diesel, Brent in franchi e entrambi gli indici di rischio hanno una variazione logaritmica.
+La finestra di addestramento sono i 192 mesi fino a dicembre 2021.
+La finestra di test sono i 48 mesi da gennaio 2022.
+Un ritardo riduce il campione di regressione di un mese, a 191 osservazioni di addestramento.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/prices.pdf}
+\caption{Benzina, diesel e Brent in franchi, ribasati a dicembre 2005.
+La linea tratteggiata è gennaio 2022, il primo mese della finestra di test.
+Il Brent si muove più degli indici al dettaglio in ogni grande episodio.}
+\label{fig:prices}
+\end{figure}
+
+La Figura~\ref{fig:prices} è tutta la storia in livelli.
+Gli indici al dettaglio seguono la direzione del Brent e assorbono una frazione dei suoi movimenti.
+Il picco del 2008, il calo del 2014--2016 e il picco del 2022 sono visibili in tutte e tre le linee.
+Le linee al dettaglio sono più lisce.
+Quella levigatezza è ciò che un pass-through incompleto sembra, ed è anche ciò che sembra l'accisa: un'imposta espressa in franchi al litro non scala con il prezzo del petrolio, quindi la variazione percentuale del prezzo al consumo è più piccola della variazione percentuale del Brent anche quando il prezzo al netto delle imposte si muove uno a uno.
+Questo lavoro non osserva il percorso delle imposte, e non pretende di separare imposta e margine.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/gpr_brent.pdf}
+\caption{Brent in franchi (asse sinistro) e l'indice recente di rischio geopolitico (asse destro).
+L'indice vale 100 in media sul 1985--2019.
+Il picco del 2022 è comune a entrambe le serie. La maggior parte degli altri mesi no.}
+\label{fig:gpr}
+\end{figure}
+
+La Figura~\ref{fig:gpr} è il motivo per cui una correlazione delle variazioni mensili può essere piccola anche se l'occhio vede un picco comune nel 2022.
+L'indice di rischio salta in mesi particolari e poi torna indietro.
+I grandi movimenti del Brent sono più persistenti.
+Una regressione in differenze chiede se i mesi in cui l'indice salta siano i mesi in cui salta l'indice dei carburanti, non se entrambe le serie fossero alte nello stesso anno.
+
+\section{L'implementazione}
+Il repository ha quattro stadi. Ciascuno gira da solo a partire dalla radice.
+\texttt{code/01\_get\_data.py} scarica le due serie FRED e il foglio di lavoro sul rischio geopolitico in \texttt{data/}.
+\texttt{code/02\_clean.ipynb} costruisce \texttt{data/clean\_monthly.csv}.
+\texttt{code/03\_model.ipynb} esegue i test, le regressioni e la foresta, e scrive le tabelle dei risultati.
+\texttt{code/04\_figures.ipynb} scrive le figure in \texttt{figures/} e le tabelle numeriche in \texttt{paper/tables.tex}.
+Questo lavoro è \texttt{paper/main\_it.tex}.
+Include quelle tabelle generate, così una figura o un coefficiente riportato può essere ricondotto a un file scritto dal codice.
+Le funzioni usate in più di uno stadio vivono in \texttt{code/helpers.py}.
+Il seme casuale è \texttt{helpers.SEED}, pari a 42, e la foresta è cresciuta con un solo worker così che il seme determini l'adattamento.
+
+I pacchetti sono elencati in \texttt{requirements.txt}: pandas, NumPy, matplotlib, scikit-learn, statsmodels, openpyxl, xlrd, nbformat e nbconvert.
+Sulla macchina usata per la corsa cronometrata, un Intel Core i7-7700HQ con 16 GB di memoria e Python 3.11, il notebook di pulizia ha impiegato circa 7 secondi, il notebook del modello circa 9 secondi, e il notebook delle figure circa 5 secondi.
+Lo script di download dipende da FRED e dal sito del rischio geopolitico.
+Non fa parte di quel cronometraggio.
+Nulla nella stima richiede una GPU o una macchina più grande di un portatile.
+Il file di classe SIAM e lo stile bibliografico in \texttt{paper/} sono i macro della Society for Industrial and Applied Mathematics di marzo 2022, non modificati, presi dalla pagina autori della società.
+Il file \texttt{breakurl.sty} accanto a essi è un no-op locale, così che la classe possa essere compilata con XeTeX.
+L'opzione di classe \texttt{nohypdvips} è usata per lo stesso motivo.
+
+\section{Risultati}
+La Tabella~\ref{tab:adf} riporta i test di Dickey--Fuller sul campione di stima.
+Il logaritmo del Brent in franchi è la serie che fallisce il test al cinque per cento, con un $p$-value di 0,053.
+I logaritmi degli indici dei carburanti e il logaritmo dell'indice di rischio rifiutano una radice unitaria.
+Ogni variazione logaritmica la rifiuta con un margine ampio.
+Le regressioni sotto sono quindi regressioni in variazioni.
+Quella scelta è anche quella che corrisponde alla previsione, che è una previsione di una variazione percentuale mensile e non di un livello di prezzo.
+
+\begin{table}[tbhp]
+\centering
+\caption{Test di Dickey--Fuller aumentati sul campione di stima, gennaio 2006--dicembre 2025.
+La lunghezza del ritardo è scelta con il criterio di Akaike.
+Un $p$-value stampato come 0,000 è inferiore a 0,0005.}
+\label{tab:adf}
+\adftable
+\end{table}
+
+Il criterio informativo sceglie $k = 1$ per entrambi i carburanti.
+A quel ritardo la regressione di addestramento spiega poco più della metà della varianza della variazione mensile: l'$R^2$ è 0,56 per la benzina e 0,57 per il diesel.
+Estendere il ritardo a sei mesi alza quelle figure solo a 0,59 e 0,62, e il criterio informativo peggiora a ogni passo oltre uno.
+I dati non chiedono una coda lunga di pass-through alla frequenza mensile.
+
+\begin{table}[tbhp]
+\centering
+\caption{Ritardo distribuito della variazione logaritmica mensile dell'indice dei carburanti sul Brent in franchi.
+Campione di addestramento, fino a dicembre 2021.
+Errori standard Newey--West, sei ritardi, tra parentesi.
+La somma dei due coefficienti della benzina è 0,241.
+La somma dei due coefficienti del diesel è 0,207.}
+\label{tab:pt}
+\passthroughtable
+\end{table}
+
+La Tabella~\ref{tab:pt} e la Figura~\ref{fig:pt} sono il pass-through.
+Per la benzina, l'elasticità dello stesso mese è 0,094 e quella del mese successivo è 0,147.
+Per il diesel la coppia è 0,070 e 0,137.
+Tutti e quattro i coefficienti sono distinguibili da zero ai livelli convenzionali.
+Il pezzo maggiore arriva con un ritardo di un mese in entrambi i carburanti.
+Le somme a due mesi, 0,241 e 0,207, sono il pass-through che la finestra scelta può rivendicare.
+Sono lontane da uno.
+Parte dello scarto è il cuneo di imposte e margine già visibile nella Figura~\ref{fig:prices}.
+Parte può essere aggiustamento che il criterio informativo ha giudicato troppo piccolo per valere un ritardo in più.
+Ciò che le stime non supportano è l'affermazione che gli indici svizzeri seguano pienamente il Brent entro mezzo anno: ritardi più lunghi erano disponibili al criterio, e non li ha presi.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/pass_through.pdf}
+\caption{Elasticità dalla Tabella~\ref{tab:pt}, con intervalli Newey--West al 95 per cento.}
+\label{fig:pt}
+\end{figure}
+
+Inserire il Brent in dollari e il tasso di cambio come ritardi separati non batte il prodotto.
+I coefficienti in dollari sono quasi gli stessi numeri dei coefficienti in franchi nella Tabella~\ref{tab:pt}.
+I coefficienti del tasso di cambio sono più piccoli e, con un'eccezione, stimati in modo impreciso.
+L'eccezione è il coefficiente del diesel sulla variazione del tasso di cambio del mese precedente, 0,133 con un errore standard di 0,060.
+Quel singolo coefficiente sarebbe chiamato significativo.
+Il modello che lo contiene non è il modello preferito dal criterio informativo: il valore di Akaike è peggiore di 3,5 punti per la benzina e di 4,0 punti per il diesel, per due coefficienti in più.
+Il prezzo in franchi del Brent è la descrizione più economica.
+Una svalutazione del franco e un aumento del prezzo del petrolio della stessa percentuale non sono stimati in modo così diverso da rendere conveniente la scissione.
+
+\begin{table}[tbhp]
+\centering
+\caption{Brent in dollari e franchi per dollaro inseriti come ritardi separati.
+Stesso campione di addestramento e stessa lunghezza di ritardo della Tabella~\ref{tab:pt}.
+Errori standard Newey--West tra parentesi.}
+\label{tab:fx}
+\fxtable
+\end{table}
+
+Il confronto geopolitico è più netto perché l'associazione grezza è già debole.
+Sul campione di addestramento, la correlazione tra la variazione mensile dell'indice di rischio globale e la variazione mensile del Brent in franchi è 0,01.
+Le correlazioni con benzina e diesel sono 0,01 e 0,02.
+Sul campione di stima completo, che include il 2022, salgono solo a 0,05, 0,02 e 0,03.
+L'indice specifico per la Svizzera è similmente incorrelato con le variazioni dei carburanti.
+La Figura~\ref{fig:gpr} e queste correlazioni sono compatibili.
+Un anno comune non è un mese comune.
+
+Aggiunto alla regressione sul Brent, l'indice di rischio non merita il suo posto.
+Per la benzina, la somma dei due coefficienti di rischio globale è 0,008, nessuno dei due è significativo, e il valore di Akaike è peggiore di 3,0 punti rispetto al solo Brent.
+Per il diesel la somma è 0,009 e il criterio è peggiore di 2,9 punti.
+L'indice specifico per la Svizzera produce lo stesso schema: coefficienti piccoli, criterio peggiore.
+Sulla finestra di test gli errori quadratici medi in radice della Tabella~\ref{tab:gpr} raccontano la stessa storia.
+L'indice di rischio da solo non è migliore del prevedere zero.
+Aggiungerlo al Brent cambia l'errore alla terza cifra.
+L'errore di test più piccolo in quella tabella, Brent più l'indice svizzero, differisce dal solo Brent di 0,0002 per la benzina.
+Non è un risultato su cui costruire.
+Qualunque cosa il rischio geopolitico faccia ai prezzi svizzeri dei carburanti in questo campione, lo fa attraverso il prezzo del petrolio, e l'indice mensile non misura un secondo canale.
+
+\begin{table}[tbhp]
+\centering
+\caption{Errore quadratico medio in radice delle variazioni logaritmiche mensili, gennaio 2022--dicembre 2025.
+Ogni modello usa la lunghezza di ritardo scelta per il Brent, e il mese corrente è incluso.
+Le righe solo-rischio sono il riferimento per un indice che non vede il Brent.}
+\label{tab:gpr}
+\gprtable
+\end{table}
+
+\begin{table}[tbhp]
+\centering
+\caption{Errore quadratico medio in radice sugli stessi 48 mesi di test.
+``Solo ritardo'' usa la variazione del Brent del mese precedente.
+``Stesso mese'' usa anche il mese corrente.
+Poly2, foresta e GP sono adattati su quei ritardi del Brent e su nient'altro.}
+\label{tab:fc}
+\forecasttable
+\end{table}
+
+La Tabella~\ref{tab:fc} e la Figura~\ref{fig:rmse} confrontano le previsioni.
+Prevedere nessuna variazione, o prevedere la variazione media del campione di addestramento, dà un errore quadratico medio in radice di 0,0297 per la benzina e 0,0272 per il diesel.
+Il ritardo lineare, senza la variazione corrente del petrolio, lo taglia a 0,0230 e 0,0214.
+Aggiungere il mese corrente lo taglia ulteriormente, a 0,0200 e 0,0189.
+Gran parte del guadagno di previsione è vera informazione sul petrolio.
+Parte è informazione dello stesso mese, che una previsione fatta prima che i prezzi del petrolio del mese siano noti non avrebbe.
+
+Le tre alternative non rovesciano quella classifica.
+Con il mese corrente incluso, il processo gaussiano arriva a 0,0186 per la benzina e 0,0183 per il diesel; il polinomio di grado 2 a 0,0193 e 0,0181; la foresta a 0,0188 e 0,0193.
+Rispetto al nowcast lineare, i guadagni sono alla terza cifra dell'errore, e nessun modello vince per entrambi i carburanti a entrambi gli orizzonti.
+Con solo la variazione ritardata del petrolio, la foresta e il processo gaussiano sono leggermente migliori della retta, e il polinomio è essenzialmente la retta.
+La Figura~\ref{fig:now} mostra perché.
+Sul 2022--2025 le quattro previsioni dello stesso mese si seguono a vicenda, e tutte mancano i maggiori picchi mensili di un margine simile.
+Resta poca curvatura da sfruttare una volta consentito il ritardo lineare.
+È un risultato su questo campione mensile, non una confutazione di risultati settimanali rockets-and-feathers stimati su prezzi al netto delle imposte.
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/forecast_rmse.pdf}
+\caption{Errore quadratico medio in radice sulla finestra di test per le previsioni dello stesso mese.
+Le barre grigie ignorano il Brent.
+Le altre barre usano la variazione corrente e precedente del Brent in franchi.}
+\label{fig:rmse}
+\end{figure}
+
+\begin{figure}[tbhp]
+\centering
+\includegraphics[width=\textwidth]{../figures/nowcast_petrol.pdf}
+\caption{Benzina, variazione logaritmica mensile, gennaio 2022--dicembre 2025.
+Tutti e quattro i modelli usano la variazione corrente e precedente del Brent in franchi, con stime fissate sul campione pre-2022.}
+\label{fig:now}
+\end{figure}
+
+Sulla finestra di test la correlazione tra le variazioni effettive della benzina e il nowcast lineare è 0,79.
+Il nowcast ha una deviazione standard più piccola dei dati.
+Segue la direzione dei grandi movimenti e li riduce, che è ciò che un pass-through di circa un quarto dovrebbe fare.
+
+\section{Conclusione}
+I prezzi svizzeri di benzina e diesel seguono il Brent, e lo seguono rapidamente e in modo incompleto.
+In un ritardo distribuito scelto dal criterio informativo, un aumento dell'uno per cento del Brent in franchi si allinea a un aumento dello 0,24 per cento dell'indice della benzina e dello 0,21 per cento dell'indice del diesel nello stesso mese e in quello successivo.
+Il secondo mese è il maggiore dei due.
+Ritardi più lunghi non si ripagano.
+
+Il tasso franco--dollaro non ha bisogno di ritardi propri una volta che il Brent è stato convertito in franchi.
+Un coefficiente del diesel sul tasso di cambio ritardato è convenzionalmente significativo, e il modello che include il tasso di cambio è ancora il modello peggiore secondo il criterio informativo.
+Il rischio geopolitico, misurato dall'indice di Caldara--Iacoviello o dalla sua controparte svizzera, non muove le variazioni mensili dei carburanti se non nella misura in cui muove il Brent, e anche quella associazione mensile è debole.
+Un polinomio di grado 2, una random forest e un processo gaussiano sugli stessi ritardi del petrolio non sono previsioni migliori in alcun senso che sopravviva a entrambi i carburanti.
+
+I limiti sono i limiti dell'indice.
+Le serie sono prezzi al consumo, non prezzi alla stazione al netto delle imposte, e un'imposta specifica attenua il pass-through percentuale anche quando il prezzo al netto delle imposte si muove pienamente.
+La frequenza è mensile, quindi un ritardo di pochi giorni è invisibile e un'asimmetria settimanale può essere mediata via.
+La finestra di test è corta e insolita.
+Quei limiti non salvano le variabili aggiuntive.
+Sui dati effettivamente usati, il Brent in franchi, a un ritardo, è il modello.
+
+\appendix
+\section{Dichiarazione degli strumenti usati}
+Strumenti generativi sono stati usati per scrivere codice e per redigere la prosa.
+Lo script di download, il notebook di pulizia e le funzioni condivise che leggono il foglio di lavoro dell'ufficio di statistica sono stati scritti con Claude, in Cursor.
+L'integrazione del rischio geopolitico, il notebook a ritardi distribuiti, la random forest, il notebook delle figure e la bozza di questo lavoro sono stati scritti con Grok, in Cursor.
+L'autore resta responsabile della specificazione, della scelta di cosa riportare, e di ogni numero.
+Nessun codice è stato preso dal progetto di un altro studente.
+Le funzioni statistiche sono chiamate da pandas, statsmodels, scikit-learn e matplotlib, usati come librerie.
+Il file di classe SIAM \texttt{siamart220329.cls} e lo stile bibliografico \texttt{siamplain.bst} sono i macro della società di marzo 2022, ottenuti da \url{https://epubs.siam.org/journal-authors} e non modificati.
+Il seme casuale, la ricerca del ritardo e la divisione addestramento--test sono enunciati nel testo così che l'adattamento possa essere ripetuto dal repository.
+
+\bibliographystyle{siamplain}
+\bibliography{references}
+
+\end{document}
